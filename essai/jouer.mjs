@@ -28,7 +28,7 @@ try{
   page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))erreurs.push(m.text().slice(0,300))})
   // L'icône d'onglet est demandée d'office par le navigateur, le jeu n'en a pas.
   page.on('response',r=>{if(r.status()>=400){dire('absent',r.status(),new URL(r.url()).pathname);if(!r.url().endsWith('/favicon.ico'))erreurs.push('absent '+r.url())}})
-  await page.goto(base+'index.html?qualite=faible&meteo=clair&heure=nuit&saison=ete')
+  await page.goto(base+'index.html?qualite=faible&meteo=clair&heure=nuit&saison=ete'+(process.env.PLUS??''))
   dire('carte',JSON.stringify(await page.evaluate(async()=>{
     const a=await navigator.gpu?.requestAdapter()
     return a?{vendeur:a.info.vendor,architecture:a.info.architecture,description:a.info.description,secours:a.info.isFallbackAdapter}:'aucune'
@@ -54,6 +54,7 @@ try{
     await page.waitForTimeout(t)
     await page.screenshot({path:'images/pont-'+t/1000+'.png',timeout:120000})
   }
+  if(process.env.PONT){dire('images du pont prises');throw Error('arrêt voulu')}
   for(const [k,reste] of [64,32].entries()){
     etape='éclair '+(k+1)
     await page.waitForSelector('#strike:enabled')

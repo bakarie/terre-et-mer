@@ -25,7 +25,9 @@ try{
   const page=await navigateur.newPage({viewport:{width:1280,height:800}}),erreurs=[]
   page.setDefaultTimeout(limite)
   page.on('pageerror',e=>erreurs.push(e.message.slice(0,300)))
-  page.on('console',m=>{if(m.type()==='error')erreurs.push(m.text().slice(0,300))})
+  page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))erreurs.push(m.text().slice(0,300))})
+  // L'icône d'onglet est demandée d'office par le navigateur, le jeu n'en a pas.
+  page.on('response',r=>{if(r.status()>=400){dire('absent',r.status(),new URL(r.url()).pathname);if(!r.url().endsWith('/favicon.ico'))erreurs.push('absent '+r.url())}})
   await page.goto(base+'index.html?qualite=faible&meteo=clair&heure=nuit&saison=ete')
   dire('carte',JSON.stringify(await page.evaluate(async()=>{
     const a=await navigator.gpu?.requestAdapter()
@@ -61,6 +63,21 @@ try{
   await page.locator('#v-toast').filter({hasText:/Victoire/}).waitFor()
   dire('victoire',await page.textContent('#v-toast'))
   await page.screenshot({path:'images/eclair.png',timeout:120000})
+  // La suite qui a dépassé son délai sur le PC : trois cibles vaincues à l'épée, « +40 XP ».
+  etape='investir à l’épée'
+  await page.keyboard.press('Shift+f')
+  await page.click('.branch[data-id="12"] .path')
+  await page.fill('#investment','100')
+  await page.click('#invest')
+  await page.click('#stormTrial')
+  await vie(96)
+  etape='sorts de l’épée'
+  await page.keyboard.press('Digit6')
+  await vie(8)
+  await page.waitForTimeout(600)
+  await page.click('#v-belt [data-cast="3"]')
+  await page.locator('#trial span').filter({hasText:'+40 XP'}).waitFor()
+  dire('+40 XP reçus')
   if(erreurs.length)throw Error('erreurs de page · '+erreurs.join(' | '))
   dire('RÉUSSI')
 }catch(e){

@@ -11,9 +11,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-14, canal: chrome, essai: onze-compte, version: ''}
-          - {os: macos-15, canal: chrome, essai: onze-compte, version: ''}
-          - {os: macos-26, canal: chrome, essai: onze-compte, version: ''}
+          - {os: macos-26, canal: chrome, essai: sonde, version: ''}
+          - {os: macos-15, canal: chrome, essai: sonde-sans-amas, version: '', plus: '&amas=0'}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:

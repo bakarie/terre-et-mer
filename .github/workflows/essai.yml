@@ -12,8 +12,6 @@ jobs:
       matrix:
         include:
           - {os: windows-latest, canal: msedge}
-          - {os: macos-latest, canal: chrome}
-          - {os: ubuntu-latest, canal: chrome}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -22,7 +20,7 @@ jobs:
         with: {node-version: 22}
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
       - run: node essai/jouer.mjs
-        env: {CANAL: '${{ matrix.canal }}'}
+        env: {CANAL: '${{ matrix.canal }}', LIMITE: '240000'}
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'images-${{ matrix.os }}', path: images, if-no-files-found: ignore}

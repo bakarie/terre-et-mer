@@ -11,8 +11,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-26, canal: chrome, essai: sonde, version: ''}
-          - {os: macos-15, canal: chrome, essai: sonde-sans-amas, version: '', plus: '&amas=0'}
+          - {os: macos-26, canal: chrome, essai: main-reuni, version: eafc9513ad4929ab6dda068bb026d21e07be063e}
+          - {os: macos-15, canal: chrome, essai: main-reuni, version: eafc9513ad4929ab6dda068bb026d21e07be063e}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -23,7 +23,7 @@ jobs:
       - shell: bash
         run: if [ -n "${{ matrix.version }}" ]; then curl -sSfL -o valdor.js https://raw.githubusercontent.com/${{ github.repository }}/${{ matrix.version }}/valdor.js; else cp essai/valdor-11.js valdor.js; fi
       - run: node essai/jouer.mjs
-        env: {CANAL: '${{ matrix.canal }}', LIMITE: '30000', PLUS: '${{ matrix.plus }}', PONT: '1'}
+        env: {CANAL: '${{ matrix.canal }}', LIMITE: '30000', PLUS: '${{ matrix.plus }}'}
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'images-${{ matrix.os }}-${{ matrix.essai }}', path: images, if-no-files-found: ignore}

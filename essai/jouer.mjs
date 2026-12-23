@@ -55,18 +55,6 @@ try{
     await page.screenshot({path:'images/pont-'+t/1000+'.png',timeout:120000})
   }
   if(process.env.PONT){
-    const etat=()=>page.evaluate(()=>{const v=__v,c=v.renderer.drawingPipeline.street;return JSON.stringify({
-      oeil:c.matrixWorld.elements.slice(12,15),proj:c.projectionMatrix.elements,tri:v.n.slice(-3),bilan:v.api.peintes?.bilan,
-      pieces:v.city.recipes.filter(e=>/Pont|Courtine|Palier|Guet/.test(e.name)).map(e=>[e.name,e.near.root.visible,e.near.active.length,e.near.passes,e.near.amas?.length??-1,
-        e.near.root.children.length,[Math.round(e.sites[0].p.x),Math.round(e.sites[0].p.z)]])})})
-    dire('repos',await etat())
-    await page.evaluate(()=>{__v.api.occlusion=false})
-    await page.waitForTimeout(3000)
-    dire('sans occlusion',await etat())
-    await page.screenshot({path:'images/sans-occlusion.png',timeout:120000})
-    await page.evaluate(()=>{__v.api.occlusion=true})
-    await page.waitForTimeout(3000)
-    await page.screenshot({path:'images/occlusion-remise.png',timeout:120000})
 dire('images du pont prises');throw Error('arrêt voulu')}
   for(const [k,reste] of [64,32].entries()){
     etape='éclair '+(k+1)

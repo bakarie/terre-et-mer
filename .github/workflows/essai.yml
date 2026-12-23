@@ -11,8 +11,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-latest, canal: chrome, essai: sans-amas, version: 767c497de0799e625b8ed93889051f166940e346, plus: '&amas=0'}
-          - {os: macos-latest, canal: chrome, essai: sans-indirect, version: 767c497de0799e625b8ed93889051f166940e346, plus: '&indirect=0'}
+          - {os: macos-latest, canal: chrome, essai: main, version: f3aac6db5c612fa8562031dc0599d691ecedff0c}
+          - {os: macos-latest, canal: chrome, essai: lumiere, version: 767c497de0799e625b8ed93889051f166940e346}
+          - {os: macos-latest, canal: chrome, essai: onze, version: ''}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -20,7 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
-      - run: curl -sSfL -o valdor.js https://raw.githubusercontent.com/${{ github.repository }}/${{ matrix.version }}/valdor.js
+      - shell: bash
+        run: if [ -n "${{ matrix.version }}" ]; then curl -sSfL -o valdor.js https://raw.githubusercontent.com/${{ github.repository }}/${{ matrix.version }}/valdor.js; else cp essai/valdor-11.js valdor.js; fi
       - run: node essai/jouer.mjs
         env: {CANAL: '${{ matrix.canal }}', LIMITE: '30000', PLUS: '${{ matrix.plus }}', PONT: '1'}
       - uses: actions/upload-artifact@v4

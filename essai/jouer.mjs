@@ -1,0 +1,69 @@
+// Ouvre le jeu compilé dans un vrai navigateur, prend deux images et joue le sort Lightning Strike.
+import {createServer} from 'node:http'
+import {readFile,mkdir} from 'node:fs/promises'
+import {extname,join} from 'node:path'
+import {chromium} from 'playwright-core'
+
+const canal=process.env.CANAL??'chrome',limite=+(process.env.LIMITE??30000),racine=process.cwd(),debut=Date.now()
+const dire=(...t)=>console.log(`[${((Date.now()-debut)/1000).toFixed(0)} s]`,...t)
+const types={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.json':'application/json'}
+const serveur=createServer(async(q,r)=>{
+  const nom=new URL(q.url,'http://x').pathname.slice(1)||'index.html'
+  try{
+    if(!/^[\w.-]+$/.test(nom))throw 0
+    const corps=await readFile(join(racine,nom))
+    r.writeHead(200,{'content-type':types[extname(nom)]??'application/octet-stream'}).end(corps)
+  }catch{r.writeHead(404).end()}
+}).listen(0,'127.0.0.1')
+await new Promise(r=>serveur.once('listening',r))
+const base='http://127.0.0.1:'+serveur.address().port+'/'
+await mkdir('images',{recursive:true})
+const options=process.platform==='linux'?['--enable-unsafe-webgpu','--enable-features=Vulkan','--use-webgpu-adapter=swiftshader']:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']
+const navigateur=await chromium.launch({channel:canal,headless:true,args:options})
+let etape='ouverture'
+try{
+  const page=await navigateur.newPage({viewport:{width:1280,height:800}}),erreurs=[]
+  page.setDefaultTimeout(limite)
+  page.on('pageerror',e=>erreurs.push(e.message.slice(0,300)))
+  page.on('console',m=>{if(m.type()==='error')erreurs.push(m.text().slice(0,300))})
+  await page.goto(base+'index.html?qualite=faible&meteo=clair&heure=nuit&saison=ete')
+  dire('carte',JSON.stringify(await page.evaluate(async()=>{
+    const a=await navigator.gpu?.requestAdapter()
+    return a?{vendeur:a.info.vendor,architecture:a.info.architecture,description:a.info.description,secours:a.info.isFallbackAdapter}:'aucune'
+  })))
+  etape='chargement'
+  await page.waitForSelector('#land[data-backend=webgpu]',{timeout:600000}).catch(async e=>{
+    dire('page',(await page.textContent('#loading').catch(()=>'')).replace(/\s+/g,' ').slice(0,300),erreurs)
+    throw e
+  })
+  dire('jeu ouvert')
+  await page.waitForTimeout(8000)
+  dire('FPS',await page.getAttribute('#land','data-fps'))
+  await page.screenshot({path:'images/nuit.png',timeout:120000})
+  const vie=n=>page.waitForFunction(v=>{
+    const l=document.querySelectorAll('#sigils div:not([hidden]) span')
+    return l.length===5&&[...l].every(e=>e.textContent===v+' PV')
+  },n)
+  etape='entraînement'
+  await page.keyboard.press('Shift+f')
+  await page.click('#stormTrial')
+  await vie(96)
+  for(const [k,reste] of [64,32].entries()){
+    etape='éclair '+(k+1)
+    await page.waitForSelector('#strike:enabled')
+    await page.keyboard.press('l')
+    await vie(reste)
+    dire(etape,'touche les cinq cibles')
+  }
+  etape='victoire'
+  await page.waitForSelector('#strike:enabled')
+  await page.keyboard.press('l')
+  await page.locator('#v-toast').filter({hasText:/Victoire/}).waitFor()
+  dire('victoire',await page.textContent('#v-toast'))
+  await page.screenshot({path:'images/eclair.png',timeout:120000})
+  if(erreurs.length)throw Error('erreurs de page · '+erreurs.join(' | '))
+  dire('RÉUSSI')
+}catch(e){
+  dire('ÉCHEC à l’étape',etape,'·',e.message.split('\n')[0])
+  process.exitCode=1
+}finally{await navigateur.close();serveur.close()}

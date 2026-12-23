@@ -50,6 +50,10 @@ try{
   await page.keyboard.press('Shift+f')
   await page.click('#stormTrial')
   await vie(96)
+  for(const t of [0,4000]){
+    await page.waitForTimeout(t)
+    await page.screenshot({path:'images/pont-'+t/1000+'.png',timeout:120000})
+  }
   for(const [k,reste] of [64,32].entries()){
     etape='éclair '+(k+1)
     await page.waitForSelector('#strike:enabled')

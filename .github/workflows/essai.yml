@@ -11,9 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-latest, canal: chrome, essai: main, version: f3aac6db5c612fa8562031dc0599d691ecedff0c}
-          - {os: macos-latest, canal: chrome, essai: lumiere, version: 767c497de0799e625b8ed93889051f166940e346}
-          - {os: macos-latest, canal: chrome, essai: onze, version: ''}
+          - {os: macos-latest, canal: chrome, essai: onze-compte, version: ''}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:

@@ -57,6 +57,7 @@ try{
   if(process.env.PONT){
     await page.keyboard.press('F3')
     await page.waitForTimeout(6000)
+    dire('amas',JSON.stringify(await page.evaluate(()=>globalThis.__amas)))
     dire('relevé',JSON.stringify(await page.evaluate(()=>({...document.getElementById('land').dataset}))))
     dire('moniteur',(await page.evaluate(()=>document.body.innerText)).replace(/\s+/g,' ').slice(0,3000))
     await page.screenshot({path:'images/moniteur.png',timeout:120000})
